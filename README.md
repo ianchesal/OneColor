@@ -160,6 +160,19 @@ The app is at the top level of the repository. The tests in `tests/OneColor.Test
 
 Run your everyday copy from `publish\`, not `bin\`. While OneColor runs, Windows locks its exe, so builds into the folder it's running from would fail.
 
+### Releasing
+
+Push a version tag:
+
+```powershell
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+`.github/workflows/release.yml` runs the tests, builds the single-file exe with that version number, and publishes a GitHub release with the exe, its SHA256 and generated notes. A tag with a suffix, like `v1.2.3-beta.1`, is published as a prerelease.
+
+To try the build without publishing, run the *Release* workflow by hand from the Actions tab. It attaches the exe to the run instead.
+
 ## License
 
 [MIT](LICENSE) © 2026 Ian Chesal

@@ -39,15 +39,25 @@ Open the OpenRGB window once to check that it detected your devices.
 
 **Addressable RGB headers:** motherboard ARGB headers (for example `D_LED1` and `D_LED2` on Gigabyte boards) start with 0 LEDs configured. OneColor uses each device's Static mode, and on most boards Static colors the whole header no matter how many LEDs are configured. If a header stays dark, select the board in OpenRGB and use *Resize* to set the header's LED count.
 
-### 2. Build OneColor
+### 2. Get OneColor
+
+**Download:** grab `OneColor.exe` from the [latest release](https://github.com/ianchesal/OneColor/releases/latest) and put it wherever you like. It's a single file. It needs the .NET 10 Desktop Runtime:
+
+```powershell
+winget install Microsoft.DotNet.DesktopRuntime.10
+```
+
+The exe isn't code-signed, so Windows SmartScreen may warn the first time you run it. Choose *More info → Run anyway*.
+
+**Or build it yourself:**
 
 ```powershell
 git clone https://github.com/ianchesal/OneColor.git
 cd OneColor
-dotnet publish OneColor.csproj -c Release -o publish
+dotnet publish OneColor.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
 ```
 
-Then run `publish\OneColor.exe`. A colored dot shows up in the system tray.
+Then run `OneColor.exe`. A colored dot shows up in the system tray. Tick **Start with Windows** in its right-click menu to have it start at login.
 
 ### 3. Remove the other RGB software
 

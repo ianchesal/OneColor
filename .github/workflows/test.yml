@@ -1,0 +1,24 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build app
+        run: dotnet build OneColor.csproj -c Release
+
+      - name: Test
+        run: dotnet test tests/OneColor.Tests/OneColor.Tests.csproj -c Release --logger "console;verbosity=normal"

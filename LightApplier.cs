@@ -14,11 +14,14 @@ sealed class LightApplier : IDisposable
         public RgbMode? Mode;
         public double[] Gain = [1, 1, 1];
 
-        public uint Correct(uint c)
-        {
-            static uint Ch(uint v, double k) => (uint)Math.Clamp(Math.Round(v * k), 0, 255);
-            return Ch(c & 0xFF, Gain[0]) | (Ch((c >> 8) & 0xFF, Gain[1]) << 8) | (Ch((c >> 16) & 0xFF, Gain[2]) << 16);
-        }
+        public uint Correct(uint c) => ApplyGain(c, Gain);
+    }
+
+    /// <summary>Scale each channel of a packed 0x00BBGGRR color by [R, G, B] gains, clamped to 0–255.</summary>
+    internal static uint ApplyGain(uint c, double[] gain)
+    {
+        static uint Ch(uint v, double k) => (uint)Math.Clamp(Math.Round(v * k), 0, 255);
+        return Ch(c & 0xFF, gain[0]) | (Ch((c >> 8) & 0xFF, gain[1]) << 8) | (Ch((c >> 16) & 0xFF, gain[2]) << 16);
     }
 
     public sealed record Status(bool Connected, string Summary, IReadOnlyList<string> Devices);
@@ -209,10 +212,10 @@ sealed class LightApplier : IDisposable
     /// <summary>Pick a steady, non-animated mode we can drive with one color.</summary>
     /// <remarks>
     /// Static goes first: it uses the device firmware's own solid-color mode, which holds after
-    /// OpenRGB exits. On this PC, OpenRGB 1.1's Direct mode on the ASUS TUF 3090 and the Gigabyte
-    /// X570 board drops most of the blue (white comes out yellow), while Static is correct.
+    /// OpenRGB exits. With OpenRGB 1.1, Direct mode on an ASUS TUF RTX 3090 and a Gigabyte X570
+    /// Aorus Ultra drops most of the blue (white comes out yellow), while Static is correct.
     /// </remarks>
-    static int ChooseMode(List<RgbMode> modes)
+    internal static int ChooseMode(List<RgbMode> modes)
     {
         static bool Is(RgbMode m, string name) => m.Name.Equals(name, StringComparison.OrdinalIgnoreCase);
 
